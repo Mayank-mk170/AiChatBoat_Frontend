@@ -1,7 +1,12 @@
-
 import { Client } from "@stomp/stompjs";
 
 let stompClient = null;
+
+// Get WebSocket URL from frontend environment variable
+const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
+const WS_BASE_URL = API_BASE_URL.replace(/^http/, "ws");
 
 // Connect to NovaAI WebSocket
 export const connectWebSocket = ({
@@ -24,7 +29,7 @@ export const connectWebSocket = ({
     // Create a local client reference
     const client = new Client({
 
-        brokerURL: "ws://localhost:8080/ws",
+        brokerURL: `${WS_BASE_URL}/ws`,
 
         connectHeaders: {
             Authorization: `Bearer ${token}`
