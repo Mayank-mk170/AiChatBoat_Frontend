@@ -1,5 +1,9 @@
 import api from "./api";
 
+// Use the same backend URL as Axios
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
 const conversationService = {
   // Create conversation
   createConversation: async (title = "New Chat") => {
@@ -41,6 +45,7 @@ const conversationService = {
       `/api/conversations/${id}/chat`,
       { content }
     );
+
     return response.data;
   },
 
@@ -48,7 +53,12 @@ const conversationService = {
   streamRequest: async (url, body, onToken, signal) => {
     const token = localStorage.getItem("token");
 
-    const response = await fetch(url, {
+    // Support both relative API paths and absolute URLs
+    const requestUrl = url.startsWith("http")
+      ? url
+      : `${API_BASE_URL}${url}`;
+
+    const response = await fetch(requestUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -64,6 +74,7 @@ const conversationService = {
 
       try {
         const errorData = await response.json();
+
         errorMessage =
           errorData.message ||
           errorData.detail ||
@@ -128,7 +139,7 @@ const conversationService = {
   // Stream normal AI response
   streamChat: async (id, content, onToken, signal) => {
     return conversationService.streamRequest(
-      `http://localhost:8080/api/conversations/${id}/chat/stream`,
+      `/api/conversations/${id}/chat/stream`,
       { content },
       onToken,
       signal
@@ -143,7 +154,7 @@ const conversationService = {
     signal
   ) => {
     return conversationService.streamRequest(
-      `http://localhost:8080/api/conversations/${conversationId}/messages/${assistantMessageId}/regenerate`,
+      `/api/conversations/${conversationId}/messages/${assistantMessageId}/regenerate`,
       {},
       onToken,
       signal
@@ -159,7 +170,7 @@ const conversationService = {
     signal
   ) => {
     return conversationService.streamRequest(
-      `http://localhost:8080/api/conversations/${conversationId}/messages/${assistantMessageId}/edit`,
+      `/api/conversations/${conversationId}/messages/${assistantMessageId}/edit`,
       { content: newContent },
       onToken,
       signal
@@ -180,7 +191,7 @@ const conversationService = {
     return response.data;
   },
 
-  // Archive conversation (existing backend functionality)
+  // Archive conversation
   archiveConversation: async (id) => {
     const response = await api.patch(
       `/api/conversations/${id}/archive`
